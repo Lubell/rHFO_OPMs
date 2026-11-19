@@ -7,8 +7,11 @@ function r = mi_window(signal, seed)
 %   'ga'  : MI of the grand-average waveforms (mean of the 9 participants;
 %           131 samples per channel). This is the published group result (Figure 6).
 %   'vec' : MI of all participants' samples concatenated (9 x 131 = 1179 samples)
-% Bin count: Freedman-Diaconis, averaged over channels/participants. The group bin
-% count is estimated on the concatenated data and used for both 'ga' and 'vec'.
+% Bin count: Freedman-Diaconis, averaged over channels (and participants). Each
+% estimate uses the data it is applied to: 'ga' bins from the grand-average
+% waveforms (131 samples), 'vec' bins from the concatenated data. (Earlier versions
+% used the concatenated estimate, 31 bins, for 'ga' too: far too many bins for
+% 131 samples.)
 % Significance: z against surrogates in which the ERG bin sequence is split at a
 % random point (10-90% of its length) and the two segments swapped and/or reversed;
 % successive surrogates are applied to the previous one (mutualinformationx).
@@ -44,15 +47,17 @@ end
 
 %% group
 gaData = squeeze(mean(data, 1));
-binsGroup = zeros(1, nC);
+[binsGroup, binsVec] = deal(zeros(1, nC));
 for ch = 1:nC
-    [~, ~, binsGroup(ch)] = mutualinformationx(data(:, ch, win), data(:, c.ergChannel, win));
+    [~, ~, binsGroup(ch)] = mutualinformationx(gaData(ch, win), gaData(c.ergChannel, win));
+    [~, ~, binsVec(ch)] = mutualinformationx(data(:, ch, win), data(:, c.ergChannel, win));
 end
-nBinsGroup = round(mean(binsGroup));
+nBinsGroup = round(mean(binsGroup));            % grand average
+nBinsVec = round(mean(binsVec));                % concatenated
 
 [r.mi_ga, r.z_ga, r.mi_vec, r.z_vec] = deal(zeros(1, nC));
 for ch = 1:nC
-    [r.z_vec(ch), H] = mutualinformationx(data(:, ch, win), data(:, c.ergChannel, win), nBinsGroup, 5000);
+    [r.z_vec(ch), H] = mutualinformationx(data(:, ch, win), data(:, c.ergChannel, win), nBinsVec, 5000);
     r.mi_vec(ch) = H(1) + H(2) - H(3);
     [r.z_ga(ch), H] = mutualinformationx(gaData(ch, win), gaData(c.ergChannel, win), nBinsGroup, 5000);
     r.mi_ga(ch) = H(1) + H(2) - H(3);
@@ -67,11 +72,12 @@ nWin = numel(win);
 mi_bias = @(b, n) (b - 1)^2 / (2 * n * log(2));
 fprintf('MI bias ~%.2g bits per participant (%d bins, %d samples)\n', mi_bias(nBins, nWin), nBins, nWin);
 fprintf('MI bias ~%.2g bits grand average (%d bins, %d samples)\n', mi_bias(nBinsGroup, nWin), nBinsGroup, nWin);
-fprintf('MI bias ~%.2g bits concatenated (%d bins, %d samples)\n', mi_bias(nBinsGroup, nP * nWin), nBinsGroup, nP * nWin);
+fprintf('MI bias ~%.2g bits concatenated (%d bins, %d samples)\n', mi_bias(nBinsVec, nP * nWin), nBinsVec, nP * nWin);
 r.seed = seed;
 r.signal = signal;
 r.nBins = nBins;
 r.nBinsGroup = nBinsGroup;
+r.nBinsVec = nBinsVec;
 
 %% plots
 figure('Name', 'MI per participant');
