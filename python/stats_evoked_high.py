@@ -26,6 +26,7 @@ Outputs (in --out):
   evoked_high_stats.csv              one row per sensor
   evoked_high_stats_participants.csv RMS values per participant and sensor
   evoked_high_stats.pdf/png          log2(post/baseline) per participant and sensor
+                                     (Figure 3C; * = FDR p < 0.05, no title)
 
 Usage (from python/): python stats_evoked_high.py [--out results]
 """
@@ -134,9 +135,6 @@ if __name__ == "__main__":
     ax.set_xticklabels([label(ch).replace("OPM ", "") for ch in chans])
     ax.set_xlabel("Sensor (OPM label; ERG under = under-eye ERG)")
     ax.set_ylabel("log2(RMS post / RMS baseline)")
-    ax.set_title(f"Evoked {cfg.HIGH_BAND[0]:g}-{cfg.HIGH_BAND[1]:g} Hz amplitude, "
-                 f"{POST[0]*1e3:.0f}-{POST[1]*1e3:.0f} ms vs {BASE[0]*1e3:.0f} to {BASE[1]*1e3:.0f} ms "
-                 f"(N = {n_part}; * FDR p < {ALPHA})", fontsize=10, loc="left")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     fig.tight_layout()
