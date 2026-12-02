@@ -7,7 +7,7 @@ published figure:
     (the published panel C plotted channel index 13, which is OPM 12)
   - 2 x 2 layout without a second y-axis: ERG on the left, OPM 13 on the right,
     individual participants on top, grand average below
-  - inset zoom on the a-wave (0-40 ms) in the upper right of the OPM panels
+  - inset zoom on the a-wave (0-30 ms) in the upper right of the OPM panels
     (Reviewer 1); the y-axis gets headroom so the inset covers no data
   - the grand-average baseline (-100 to 0 ms) is applied to every panel
 
@@ -41,8 +41,8 @@ INK = "#52514e"
 BASELINE = (-0.1, 0.0)
 A_WIN = (0.010, 0.030)
 B_WIN = (0.040, 0.120)
-INSET = (0.0, 0.040)
-INSET_BOX = [0.62, 0.60, 0.35, 0.34]   # axes fraction: x0, y0, width, height
+INSET = (0.0, 0.030)
+INSET_BOX = [0.66, 0.66, 0.32, 0.28]   # axes fraction: x0, y0, width, height
 XLIM = (-0.1, 0.3)
 
 
@@ -68,12 +68,12 @@ def trough(times, x, win):
 
 
 def headroom(ax, times, curves, box=INSET_BOX):
-    """Raise the y-limit so that no data under the inset box overlaps it."""
+    """Raise the y-limit so that no data, and not the zero line, overlaps the inset."""
     xlo, xhi = ax.get_xlim()
     t0 = (xlo + box[0] * (xhi - xlo)) / 1e3 - 0.01          # a little margin, in s
     under = np.concatenate([c[times >= t0] for c in curves])
     lo, hi = ax.get_ylim()
-    need = lo + (under.max() - lo) / (box[1] - 0.12)       # room for the inset tick labels
+    need = lo + (max(under.max(), 0) - lo) / (box[1] - 0.17)       # room for the inset tick and axis labels
     ax.set_ylim(lo, max(hi, need))
 
 
@@ -101,7 +101,9 @@ def draw(ax, times, traces, ga, color, ylabel, letter, title, inset=False):
             ins.plot(times[m] * 1e3, ga[m], color=color, linewidth=1.5)
         ins.axhline(0, color=INK, linestyle="--", linewidth=0.6)
         ins.set_xlim(INSET[0] * 1e3, INSET[1] * 1e3)
-        ins.set_xticks([0, 20, 40])
+        ins.set_xticks([0, 10, 20, 30])
+        ins.set_xlabel("ms", fontsize=7, labelpad=1)
+        ins.set_ylabel("pT", fontsize=7, labelpad=1)
         ins.tick_params(labelsize=7)
         ins.set_title("a-wave", fontsize=7, pad=2)
 
