@@ -1,7 +1,9 @@
 function plot_mi_sensitivity_map(r, outFile)
 % PLOT_MI_SENSITIVITY_MAP  Sensor map of MI with the ERG (output of mi_window).
 %   Colour: mean MI over participants. Marker size: inverse of its SD.
-%   ** marks channels with significant grand-average MI.
+%   No significance marker: with grand-average bins (mi_window) the grand-average
+%   MI is significant at every site, which the caption states. Significance per
+%   sensor and participant is marked in the mi_window bar plots.
 %   Uses the cmocean 'algae' colormap if available.
 
 c = study_config();
@@ -25,10 +27,6 @@ if exist('cmocean', 'file'), colormap(cmocean('algae')); end
 set(gca, 'xlim', [0 5], 'visible', 'off', 'FontSize', 22);
 for ch = c.sensorChannels         % print the sensor label on every marker
     text(x(ch), y(ch) - 0.3, c.sensorLabels{ch}, 'HorizontalAlignment', 'center', 'FontSize', 12);
-end
-sig = find(r.p_ga < c.alpha);
-for ch = sig
-    text(x(ch), y(ch), ['**'; '**'], 'Color', 'r');
 end
 
 if nargin > 1
