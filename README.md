@@ -44,18 +44,36 @@ Run the Python scripts from `python/`. Results and figures go to `./results`
 | 1 | `convert_split_eeg.py` | EEG `.fif` for PO10–PO12 |
 | 2 | `preprocess.py --band 110 145` | evoked files (0.5–45 Hz, 75–145 Hz, 110–145 Hz, 130–145 Hz envelope) and 1 Hz high-pass epochs |
 | 3 | `compute_itc.py` | Morlet ITC and power, 110–170 Hz (20 log-spaced frequencies, n_cycles = f/10) |
-| 3b | `compute_itc.py --fmax 145 --n-freqs 10 --divisor 9 --tag 9cycles` | ITC 110–145 Hz, used by `fig_itc_grand_average.py` |
-| 3c | `compute_itc.py --fmax 300 --n-freqs 35 --divisor 15 --tag 15cycles6` | ITC 110–300 Hz (35 log-spaced frequencies, n_cycles = f/15, 7.3–20 cycles); Figure 5b with `fig_itc_grand_average.py --fmax 300 --tag 15cycles6` |
-| 4 | `itc_stats.py` | Group statistics on the ITC (Figure 5) |
+| 3b | `compute_itc.py --fmax 145 --n-freqs 10 --divisor 9 --tag 9cycles` | ITC 110–145 Hz, used by `fig_itpc_panels.py` (Figure 4) |
+| 3c | `compute_itc.py --fmax 300 --n-freqs 35 --divisor 15 --tag 15cycles6` | ITC 110–300 Hz (35 log-spaced frequencies, n_cycles = f/15, 7.3–20 cycles); Figure 5A |
+| 4 | `itc_stats.py` | Group statistics on the ITC (Figures 4B and 5B are drawn by `fig_itpc_panels.py`) |
 | 5 | `export_mat.py` | `.mat` files for MATLAB |
 | 6 | `matlab/mi_window.m`, `plot_mi_sensitivity_map.m` | MI between each sensor and the ERG, -10 to 120 ms (Figure 6) |
 | 7 | `matlab/mi_itc_over_time.m` | MI of ITC time courses over time and frequency (Figure 7) |
 | – | `matlab/mi_over_time.m` | MI of the evoked envelope in a sliding window (supplementary) |
 
-Figures: `fig_evoked_low.py` (Figure 2), `fig_evoked_high.py` (Figure 3B),
-`fig_best_opm_individual.py` (Figure 4B), `fig_itc_grand_average.py`,
-`fig_amplitude_spectrum.py` (Figure 8). Supplementary comparisons:
-`snr_compare.py`, `itpc_compare.py`.
+### Figures
+
+| Figure | Script |
+|---|---|
+| 2 | `fig2_evoked_low_revised.py` (replaces `fig_evoked_low.py`, the originally published version) |
+| 3A | `fig_best_opm_individual.py` |
+| 3B | `fig_evoked_high.py` |
+| 3C | `stats_evoked_high.py` |
+| 4, 5 | `fig_itpc_panels.py` |
+| 6 | `matlab/mi_window.m`, `matlab/plot_mi_sensitivity_map.m` |
+| 7 | `matlab/mi_itc_over_time.m` |
+| 8 | `fig_amplitude_spectrum.py` |
+
+Figure 1 is a drawing and is not made by code.
+
+Additional analyses for the revision: `trial_variability.py` and
+`trial_variability_sensors.py` (trials needed per sensor), `fig_topography.py`
+(a-wave, b-wave and oscillatory-potential topographies; needs the CSV output of
+`trial_variability_sensors.py` and `stats_evoked_high.py`),
+`itc_significance_explorer.py` (when and where the ITC is significant).
+
+Supplementary: `fig_itc_grand_average.py`, `snr_compare.py`, `itpc_compare.py`.
 
 ### Preprocessing
 

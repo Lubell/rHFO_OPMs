@@ -6,7 +6,7 @@ For each participant this writes (into the participant folder):
   <pid>_highF_env_ev130_145.fif          130-145 Hz Hilbert envelope of the unfiltered evoked
   <pid>_highpassOnly_1Hz-epo.fif         epochs, 1 Hz high-pass, -100-150 ms
   <pid>_highpassOnly_1Hz_evoked-ave.fif  their average
-Extra high bands (e.g. 110-145 for fig_best_opm_individual.py) can be added with --band.
+Extra high bands (e.g. 110-145) can be added with --band.
 
 Usage:
   python preprocess.py [--participants PO13 PO14] [--band 110 145]
