@@ -62,18 +62,7 @@ r.bits.mi = bits;
 r.bits.mean = squeeze(mean(bits, 1));       % channels x freqs x time
 
 %% published figure: mean MI over participants, -10 to 120 ms, shared colour scale
-show = t >= plotWin(1) - 1e-9 & t <= plotWin(2) + 1e-9;
-vals = r.bits.mean(:, :, show);
-lim = [min(vals, [], 'all') max(vals, [], 'all')];
-figure('Name', 'ITC MI, mean over participants (bits)');
-for ch = 1:nC
-    subplot(4, 5, c.arrayGrid(ch));
-    contourf(t(show), r.freqs, squeeze(r.bits.mean(ch, :, show)), 40, 'linecolor', 'none');
-    set(gca, 'clim', lim, 'yscale', 'log', 'ytick', round(r.freqs), 'xlim', plotWin);
-    title(panel_title(c.sensorLabels{ch}));
-end
-cb = colorbar('Position', [0.92 0.11 0.015 0.2]);
-cb.Label.String = 'Mutual information (bits)';
+plot_mi_itc(r);
 if nPermutations == 0, return; end
 
 %% group rank-sum on the per-participant z against the baseline

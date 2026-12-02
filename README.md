@@ -62,7 +62,7 @@ Run the Python scripts from `python/`. Results and figures go to `./results`
 | 3C | `stats_evoked_high.py` |
 | 4, 5 | `fig_itpc_panels.py` |
 | 6 | `matlab/mi_window.m`, `matlab/plot_mi_sensitivity_map.m` |
-| 7 | `matlab/mi_itc_over_time.m` |
+| 7 | `matlab/mi_itc_over_time.m`, `matlab/plot_mi_itc.m` |
 | 8 | `fig_amplitude_spectrum.py` |
 
 Figure 1 is a drawing and is not made by code.
