@@ -33,12 +33,12 @@ EEG_REF_CHANNEL = "3"    # reference electrode, noisy, dropped
 
 # Channel order in every merged epochs/evoked file: 14 OPMs, then 2 ERG electrodes
 N_OPM = 14
-ERG_UPPER = 14           # electrode '1'
+ERG_UPPER = 14           # electrode '1', above the eye; labelled 'EOG (above eye)' in figures
 ERG_UNDER = 15           # electrode '2', below the eye; the ERG reference signal for most analyses
 BEST_OPM = 12            # "OPM 13", the sensor with the clearest response
 
 # Sensor labels and their position in the mounted array, as a 4 x 5 subplot index (1-based)
-SENSOR_LABELS = [8, 6, 11, 5, 4, 1, 2, 7, 3, 9, 10, 14, 13, 12, "ERG upper", "ERG under"]
+SENSOR_LABELS = [8, 6, 11, 5, 4, 1, 2, 7, 3, 9, 10, 14, 13, 12, "EOG (above eye)", "ERG"]
 GRID_POS = [10, 8, 15, 7, 6, 2, 3, 9, 4, 13, 14, 19, 18, 17, 11, 16]
 
 # ---------------------------------------------------------------- epoching

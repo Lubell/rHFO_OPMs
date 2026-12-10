@@ -36,7 +36,7 @@ hold on                           % the reference electrode has no MI value
 xRef = column(c.arrayGrid(c.ergChannel));
 yRef = row(c.arrayGrid(c.ergChannel));
 scatter(xRef, yRef, median(area), 'k', 'LineWidth', 1.5);
-text(xRef, yRef - 0.3, {'ERG under', '(reference)'}, 'HorizontalAlignment', 'center', ...
+text(xRef, yRef - 0.3, {'ERG', '(MI reference)'}, 'HorizontalAlignment', 'center', ...
     'VerticalAlignment', 'top', 'FontSize', 12);
 
 if nargin > 1                     % painters: OpenGL export fails headless

@@ -43,7 +43,7 @@ INK = "#52514e"
 def label(ch):
     if ch < cfg.N_OPM:
         return f"OPM {cfg.SENSOR_LABELS[ch]}"
-    return "ERG upper" if ch == cfg.ERG_UPPER else "ERG under"
+    return cfg.SENSOR_LABELS[ch]
 
 
 def order():
@@ -94,7 +94,7 @@ if __name__ == "__main__":
     for w, win in WINDOWS.items():
         erg_need = np.array([r[3] for r in res[w][cfg.ERG_UNDER]])
         lines.append(f"\n{w} ({win[0]}-{win[1]} ms), sensors sorted by median trials needed:")
-        lines.append(f"  {'sensor':10s} {'median d':>9s} {'median need':>12s} {'range':>17s} {'x ERG under':>12s} "
+        lines.append(f"  {'sensor':10s} {'median d':>9s} {'median need':>12s} {'range':>17s} {'x ERG':>12s} "
                      f"{'reach':>6s} {'positive':>9s}")
         stats = []
         for ch in order():
@@ -111,7 +111,7 @@ if __name__ == "__main__":
         for j, pid in enumerate(pids):
             best = min(range(cfg.N_OPM), key=lambda ch: res[w][ch][j][3])
             lines.append(f"    {pid}: {label(best)} ({res[w][best][j][3]:.1f} trials; OPM 13: "
-                         f"{res[w][cfg.BEST_OPM][j][3]:.1f}; ERG under: {res[w][cfg.ERG_UNDER][j][3]:.1f})")
+                         f"{res[w][cfg.BEST_OPM][j][3]:.1f}; ERG: {res[w][cfg.ERG_UNDER][j][3]:.1f})")
     print("\n".join(lines))
     (out / "trial_variability_sensors_summary.txt").write_text("\n".join(lines) + "\n")
 

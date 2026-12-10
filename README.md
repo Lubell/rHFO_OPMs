@@ -56,16 +56,20 @@ Run the Python scripts from `python/`. Results and figures go to `./results`
 
 | Figure | Script |
 |---|---|
-| 2 | `fig2_evoked_low_revised.py` (replaces `fig_evoked_low.py`, the originally published version) |
+| 2 | `fig2_evoked_low_revised.py` (replaces `fig_evoked_low.py`, the originally published version); panels E–F (a-/b-wave sensor maps) via `topography.py` |
 | 3A | `fig_best_opm_individual.py` |
 | 3B | `fig_evoked_high.py` |
 | 3C | `stats_evoked_high.py` |
-| 4, 5 | `fig_itpc_panels.py` |
+| 4, 5 | `fig_itpc_panels.py` (A: Fisher grand average of ITPC; `--plain-mean` gives the originally published panels) |
 | 6 | `matlab/mi_window.m`, `matlab/plot_mi_sensitivity_map.m` |
 | 7 | `matlab/mi_itc_over_time.m`, `matlab/plot_mi_itc.m` |
 | 8 | `fig_amplitude_spectrum.py` |
 
 Figure 1 is a drawing and is not made by code.
+
+Response-letter figures for the revision: `fig2_sd_shading.py` (Figure 2 with the SD across
+trials shaded; reviewer ID 23) and `fig_topography_participants.py` (a-/b-wave sensor maps per
+participant, with a count of participants showing the group pattern; reviewer ID 39).
 
 Additional analyses for the revision: `trial_variability.py` and
 `trial_variability_sensors.py` (trials needed per sensor), `fig_topography.py`
@@ -108,6 +112,6 @@ the −50–0 ms baseline, and the MI of the grand-average ITC); these are not i
 
 ## Channel indices
 
-Every evoked/epochs file has 16 channels: 14 OPMs (index 0–13), ERG above the eye
-(14) and ERG below the eye (15). "OPM 13" (index 12) is the sensor with the
+Every evoked/epochs file has 16 channels: 14 OPMs (index 0–13), the electrode above the eye
+(14, labelled "EOG (above eye)" in the figures) and the ERG electrode below the eye (15). "OPM 13" (index 12) is the sensor with the
 clearest response. Layout settings are in `python/config.py` and `matlab/study_config.m`.

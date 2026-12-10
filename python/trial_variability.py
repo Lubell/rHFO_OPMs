@@ -44,8 +44,8 @@ from loading import merged_epochs
 
 WINDOWS = {"b-wave": (70, 90), "a-wave": (15, 21)}   # ms, inclusive; b-wave is the main measure
 TARGET_SNR = 3.0
-SENSORS = {"OPM 13": cfg.BEST_OPM, "ERG under": cfg.ERG_UNDER}
-UNITS = {"OPM 13": ("pT", 1e12), "ERG under": ("uV", 1e6)}
+SENSORS = {"OPM 13": cfg.BEST_OPM, "ERG": cfg.ERG_UNDER}
+UNITS = {"OPM 13": ("pT", 1e12), "ERG": ("uV", 1e6)}
 
 INK = "#52514e"
 OPM_COLOR = "#2a78d6"
@@ -87,7 +87,7 @@ if __name__ == "__main__":
         for w, win in WINDOWS.items():
             m = window_mask(ep.times, win)
             res = {s: measures(data[:, ch][:, m].mean(axis=1)) for s, ch in SENSORS.items()}
-            ratio = (res["ERG under"][2] / res["OPM 13"][2]) ** 2
+            ratio = (res["ERG"][2] / res["OPM 13"][2]) ** 2
             for s in SENSORS:
                 a, sd, d, need = res[s]
                 unit, scale = UNITS[s]
@@ -106,12 +106,12 @@ if __name__ == "__main__":
     lines = [f"Trial-to-trial variability, Figure 2 single trials (0.5-45 Hz), N = {len(cfg.INCLUDED)}; "
              f"trials needed for an averaged SNR of {TARGET_SNR:g}"]
     for w, win in WINDOWS.items():
-        d_opm, d_erg = np.array(d_vals[w]["OPM 13"]), np.array(d_vals[w]["ERG under"])
+        d_opm, d_erg = np.array(d_vals[w]["OPM 13"]), np.array(d_vals[w]["ERG"])
         ratio = (d_erg / d_opm) ** 2
         need_opm, need_erg = (TARGET_SNR / d_opm) ** 2, (TARGET_SNR / d_erg) ** 2
         p = wilcoxon(d_opm, d_erg, alternative="two-sided", method="exact").pvalue
         lines.append(f"\n{w} ({win[0]}-{win[1]} ms):")
-        for s, dv, need in (("OPM 13", d_opm, need_opm), ("ERG under", d_erg, need_erg)):
+        for s, dv, need in (("OPM 13", d_opm, need_opm), ("ERG", d_erg, need_erg)):
             lines.append(f"  {s:9s} single-trial SNR median {np.median(dv):.3f} (range {dv.min():.3f}-{dv.max():.3f}); "
                          f"SD/amplitude median {np.median(1 / dv):.1f}; trials needed median {np.median(need):.1f} "
                          f"(range {need.min():.1f}-{need.max():.1f})")
@@ -125,14 +125,14 @@ if __name__ == "__main__":
     fig, axes = plt.subplots(1, len(WINDOWS), figsize=(9, 4.2), sharey=True)
     for ax, (w, win) in zip(axes, WINDOWS.items()):
         need_opm = (TARGET_SNR / np.array(d_vals[w]["OPM 13"])) ** 2
-        need_erg = (TARGET_SNR / np.array(d_vals[w]["ERG under"])) ** 2
+        need_erg = (TARGET_SNR / np.array(d_vals[w]["ERG"])) ** 2
         for e, o in zip(need_erg, need_opm):
             ax.plot([0, 1], [e, o], color=INK, linewidth=0.7, alpha=0.6)
         ax.scatter(np.zeros_like(need_erg), need_erg, color=ERG_COLOR, zorder=3, s=26)
         ax.scatter(np.ones_like(need_opm), need_opm, color=OPM_COLOR, zorder=3, s=26)
         ax.set_yscale("log")
         ax.set_xticks([0, 1])
-        ax.set_xticklabels(["ERG under", "OPM 13"])
+        ax.set_xticklabels(["ERG", "OPM 13"])
         ax.set_xlim(-0.4, 1.4)
         ax.set_title(f"{w}, {win[0]}-{win[1]} ms", fontsize=10, loc="left")
         for side in ("top", "right"):

@@ -45,7 +45,7 @@ WINDOWS = {"a-wave": "15-21 ms", "b-wave": "70-90 ms"}
 def label(ch):
     if ch < cfg.N_OPM:
         return f"OPM {cfg.SENSOR_LABELS[ch]}"
-    return "ERG upper" if ch == cfg.ERG_UPPER else "ERG under"
+    return cfg.SENSOR_LABELS[ch]
 
 
 def read_csv(path):

@@ -29,7 +29,7 @@ cb.Label.String = 'Mutual information (bits)';
 
 subplot(4, 5, c.arrayGrid(c.ergChannel));           % placeholder for the reference
 set(gca, 'xtick', [], 'ytick', [], 'box', 'on', 'xlim', [0 1], 'ylim', [0 1]);
-text(0.5, 0.5, {'ERG under', '(reference)'}, 'HorizontalAlignment', 'center', 'FontSize', 12);
+text(0.5, 0.5, {'ERG', '(MI reference)'}, 'HorizontalAlignment', 'center', 'FontSize', 12);
 
 % shared axis labels, outside the grid
 axes('Position', [0 0 1 1], 'Visible', 'off', 'xlim', [0 1], 'ylim', [0 1], 'HitTest', 'off');
