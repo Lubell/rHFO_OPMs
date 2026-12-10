@@ -2,10 +2,13 @@
 
 Values: the mean signed amplitude of the low-frequency (0.5-45 Hz) evoked response in
 the a-wave (15-21 ms) and b-wave (70-90 ms) windows, both inclusive. The evoked files
-written by preprocess.py carry a -50 to 0 ms baseline, which is kept (TOPO_BASELINE);
-these are the values of the reviewer figure (fig_topography.py). Because every evoked
+written by preprocess.py carry a -50 to 0 ms baseline; it is replaced here by the -100 to
+0 ms baseline of Figure 2A-D (TOPO_BASELINE; part 2 revision), so the whole of Figure 2
+uses one baseline. (The first-round reviewer figure, fig_topography.py, kept -50 to 0 ms.)
+Because every evoked
 is the mean of its trials, the mean over participants of the evoked window means equals
-the mean over participants of the per-trial window means in trial_variability_sensors.py.
+the mean over participants of the per-trial window means in trial_variability_sensors.py
+(for the same baseline).
 
 Drawing follows Figure 6 (plot_mi_sensitivity_map.m): one marker per sensor at its
 position in the mounted array (config.GRID_POS), the sensor number under it, a colorbar
@@ -22,7 +25,7 @@ import config as cfg
 from loading import read_evoked
 
 WAVES = {"a-wave": (15, 21), "b-wave": (70, 90)}     # ms, inclusive
-TOPO_BASELINE = (-0.05, 0.0)                          # as stored by preprocess.py
+TOPO_BASELINE = (-0.1, 0.0)                           # as Figure 2A-D (fig2_evoked_low_revised.BASELINE)
 DIVERGING = LinearSegmentedColormap.from_list("div", ["#185fa5", "#2a78d6", "#f0efec", "#e34948", "#a32d2d"])
 INK = "#52514e"
 ELECTRODES = (cfg.ERG_UPPER, cfg.ERG_UNDER)
