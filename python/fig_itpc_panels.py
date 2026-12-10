@@ -3,12 +3,15 @@
   Figure 4  A  grand-average ITPC, 110-145 Hz     B  group statistic, 110-145 Hz
   Figure 5  A  grand-average ITPC, 110-300 Hz     B  group statistic, 110-170 Hz
 
-A: ITPC averaged over participants, z-scored to -50-0 ms (as in fig_itc_grand_average.py).
+A: ITPC averaged over participants with the Fisher transform, tanh(mean(arctanh(ITPC))),
+   then z-scored to -50-0 ms, as the Methods state (and as for the MI grand average in
+   matlab/mi_itc_over_time.m). The published Figures 4A and 5A used the plain mean;
+   --plain-mean reproduces them.
 B: Mann-Whitney U of the group test in itc_stats.py minus its -50-0 ms mean; points that are
    not significant (FDR .05) are faded towards white. The statistics are not changed here.
 OPMs share one colour scale per panel set, the two ERG electrodes another (the box).
 
-Usage (from python/): python fig_itpc_panels.py [--out results]
+Usage (from python/): python fig_itpc_panels.py [--out results] [--plain-mean]
 """
 
 import argparse
@@ -31,7 +34,7 @@ FADE = 0.35                     # weight of the colour where not significant (re
 FADED = ListedColormap(1 - FADE * (1 - CMAP(np.linspace(0, 1, 256))[:, :3]))
 VMAX = {"z": (15, 30), "u": (1500, 2000)}            # (OPM, ERG) colour limits, as before
 CBAR_LABEL = {"z": "ITPC, z", "u": "U \N{MINUS SIGN} baseline mean"}
-ERG_TITLES = {cfg.ERG_UPPER: "ERG above", cfg.ERG_UNDER: "ERG under"}
+ERG_TITLES = {cfg.ERG_UPPER: "EOG (above eye)", cfg.ERG_UNDER: "ERG"}
 N_YTICKS = 6
 
 # layout, in inches; every panel set is WIDTH x SET_H
@@ -42,9 +45,14 @@ GAP_X, GAP_Y = 0.72, 0.62
 ERG_GAP = 1.25                                       # extra room right of column 1: the ERG colorbar
 
 
-def grand_average(names):
+def itc_mean(itc, fisher=True):
+    """Mean over participants (axis 0): Fisher, tanh(mean(arctanh(ITPC))), or plain."""
+    return np.tanh(np.mean(np.arctanh(itc), axis=0)) if fisher else np.mean(itc, axis=0)
+
+
+def grand_average(names, fisher=True):
     tfrs = [read_tfr(cfg.fname(pid, "itc", **names)) for pid in cfg.INCLUDED]
-    ga = mne.time_frequency.AverageTFRArray(info=tfrs[0].info, data=np.mean([t.data for t in tfrs], axis=0),
+    ga = mne.time_frequency.AverageTFRArray(info=tfrs[0].info, data=itc_mean(np.stack([t.data for t in tfrs]), fisher),
                                             times=tfrs[0].times, freqs=tfrs[0].freqs, nave=len(tfrs))
     ga.apply_baseline(BASELINE, mode="zscore").crop(BASELINE[0], T_TEST_END)
     return ga.times, ga.freqs, ga.data, None
@@ -141,11 +149,13 @@ def figure(set_a, set_b, path):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results")
-    out = Path(ap.parse_args().out)
+    ap.add_argument("--plain-mean", action="store_true", help="plain mean of ITPC (the published Figures 4A, 5A)")
+    args = ap.parse_args()
+    out = Path(args.out)
     out.mkdir(exist_ok=True)
+    fisher = not args.plain_mean
 
     low = dict(lo="110", hi="145", tag="9cycles")
-    figure(grand_average(low), group_statistic(low), out / "Fig4_ITPC_110-145Hz")
-    figure(grand_average(dict(lo="110", hi="300", tag="15cycles6")),
+    figure(grand_average(low, fisher), group_statistic(low), out / "Fig4_ITPC_110-145Hz")
+    figure(grand_average(dict(lo="110", hi="300", tag="15cycles6"), fisher),
            group_statistic(dict(lo="110", hi="170", tag="10_perBand")), out / "Fig5_ITPC_above145Hz")
-    plt.show()
