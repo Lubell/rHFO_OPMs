@@ -25,8 +25,10 @@ approval 2026-11-19):
 Outputs (in --out):
   evoked_high_stats.csv              one row per sensor
   evoked_high_stats_participants.csv RMS values per participant and sensor
-  evoked_high_stats.pdf/png          log2(post/baseline) per participant and sensor
-                                     (Figure 3C; * = FDR p < 0.05, no title)
+  evoked_high_stats.pdf/png          20 log10(post/baseline), in dB, per participant and
+                                     sensor (Figure 3C; * = FDR p < 0.05, no title). The
+                                     published panel used log2; the statistics are on the
+                                     ratios and do not depend on the axis.
 
 Usage (from python/): python stats_evoked_high.py [--out results]
 """
@@ -54,7 +56,7 @@ NOT_SIG = "#a8a7a2"
 
 
 def label(ch):
-    return f"OPM {cfg.SENSOR_LABELS[ch]}" if ch < cfg.N_OPM else "ERG under"
+    return f"OPM {cfg.SENSOR_LABELS[ch]}" if ch < cfg.N_OPM else "ERG"
 
 
 def channels():
@@ -98,6 +100,7 @@ if __name__ == "__main__":
     for i, ch in enumerate(chans):
         rows.append(dict(sensor=label(ch), channel_index=ch, n_participants=n_part,
                          n_increase=int((ratio[:, i] > 1).sum()), median_ratio=f"{np.median(ratio[:, i]):.3f}",
+                         median_dB=f"{np.median(20 * np.log10(ratio[:, i])):.2f}",
                          W=f"{w[i]:.0f}", p_one_sided=f"{p[i]:.4f}", p_fdr=f"{p_fdr[i]:.4f}",
                          significant_fdr=bool(sig[i])))
     with open(out / "evoked_high_stats.csv", "w", newline="") as fh:
@@ -116,27 +119,28 @@ if __name__ == "__main__":
           f"one-sided Wilcoxon signed-rank, N = {n_part}, BH-FDR over {len(chans)} sensors")
     for r in rows:
         flag = "  <- primary" if r["sensor"] == PRIMARY else ""
-        print(f"  {r['sensor']:10s} increase {r['n_increase']}/{n_part}  median ratio {r['median_ratio']}  "
+        print(f"  {r['sensor']:10s} increase {r['n_increase']}/{n_part}  median ratio {r['median_ratio']} ({r['median_dB']} dB)  "
               f"W {r['W']:>3s}  p {r['p_one_sided']}  p_FDR {r['p_fdr']}  {'*' if r['significant_fdr'] else ''}{flag}")
 
-    # figure: log2(post/baseline) per participant and sensor
+    # figure: 20 log10(post/baseline), dB, per participant and sensor
     fig, ax = plt.subplots(figsize=(10, 4.5))
     rng = np.random.default_rng(0)                       # jitter only
     for i in range(len(chans)):
-        y = np.log2(ratio[:, i])
+        y = 20 * np.log10(ratio[:, i])
         x = i + rng.uniform(-0.15, 0.15, size=y.size)
         color = INCREASE if sig[i] else NOT_SIG
         ax.scatter(x, y, s=22, color=color, zorder=3)
         ax.plot([i - 0.3, i + 0.3], [np.median(y)] * 2, color=INK, linewidth=2, zorder=4)
         if sig[i]:
-            ax.text(i, np.max(y) + 0.15, "*", ha="center", fontsize=14, color=INK)
+            ax.text(i, np.max(y) + 0.9, "*", ha="center", fontsize=14, color=INK)
     ax.axhline(0, color=INK, linewidth=0.8, linestyle="--")
     ax.set_xticks(range(len(chans)))
     ax.set_xticklabels([label(ch).replace("OPM ", "") for ch in chans])
-    ax.set_xlabel("Sensor (OPM label; ERG under = under-eye ERG)")
-    ax.set_ylabel("log2(RMS post / RMS baseline)")
+    ax.set_xlabel("Sensor (OPM label; ERG = under-eye ERG)")
+    ax.set_ylabel("RMS post / RMS baseline (dB)")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     fig.tight_layout()
+    fig.text(0.005, 0.99, "C", fontsize=24, fontweight="bold", va="top", ha="left")
     for ext in ("pdf", "png"):
         fig.savefig(out / f"evoked_high_stats.{ext}", dpi=200)
